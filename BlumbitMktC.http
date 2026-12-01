@@ -1,0 +1,12 @@
+@BlumbitMktC_HostAddress = http://localhost:5075
+
+GET {{BlumbitMktC_HostAddress}}/weatherforecast/
+Accept: application/json
+
+### guardar usuario
+POST {{BlumbitMktC_HostAddress}}/usuario
+
+{
+    "nombres": "dsadsadsa",
+    "correo": "dasdsadsadsa"
+}
