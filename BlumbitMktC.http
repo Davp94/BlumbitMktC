@@ -1,12 +1,34 @@
 @BlumbitMktC_HostAddress = http://localhost:5075
 
-GET {{BlumbitMktC_HostAddress}}/weatherforecast/
+### Get all roles
+GET {{BlumbitMktC_HostAddress}}/api/roles
 Accept: application/json
 
-### guardar usuario
-POST {{BlumbitMktC_HostAddress}}/usuario
+### Get rol by id
+GET {{BlumbitMktC_HostAddress}}/api/roles/10
+Accept: application/json
+
+### guardar rol
+POST {{BlumbitMktC_HostAddress}}/api/roles
+Content-Type: application/json
+Accept: application/json
 
 {
-    "nombres": "dsadsadsa",
-    "correo": "dasdsadsadsa"
+    "Nombre": "bbbbbbbbbb",
+    "Descripcion": "bbbbbbbbb"
 }
+
+### update rol
+PUT {{BlumbitMktC_HostAddress}}/api/roles/1
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Id": 2,
+    "Nombre": "ccccccccccccccccc",
+    "Descripcion": "cccccccccccccc"
+}
+
+### Delete rol
+DELETE {{BlumbitMktC_HostAddress}}/api/roles/1
+Accept: application/json

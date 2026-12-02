@@ -1,4 +1,6 @@
 using BlumbitMktC.Data;
+using BlumbitMktC.Repository;
+using BlumbitMktC.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -11,6 +13,11 @@ var connectionString =  builder.Configuration.GetConnectionString("DefaultConnec
 
 builder.Services.AddDbContext<AppDbContext>(options => 
     options.UseNpgsql(connectionString));
+
+//repositories
+builder.Services.AddScoped<RolesRepository>();
+//services
+builder.Services.AddScoped<RolesService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
