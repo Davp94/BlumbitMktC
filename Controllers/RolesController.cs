@@ -21,7 +21,7 @@ namespace BlumbitMktC.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<IEnumerable<Roles>>> GetRolById(int id)
         {
-            var roles = await _rolesService.GetRolById(id);
+            var roles = await _rolesService.GetRolById(id); // new Roles {}
             return Ok(roles);
         }
 

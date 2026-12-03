@@ -5,7 +5,7 @@ GET {{BlumbitMktC_HostAddress}}/api/roles
 Accept: application/json
 
 ### Get rol by id
-GET {{BlumbitMktC_HostAddress}}/api/roles/10
+GET {{BlumbitMktC_HostAddress}}/api/roles/2
 Accept: application/json
 
 ### guardar rol
@@ -32,3 +32,20 @@ Accept: application/json
 ### Delete rol
 DELETE {{BlumbitMktC_HostAddress}}/api/roles/1
 Accept: application/json
+
+-------------------
+
+### Get usuario by Id
+GET {{BlumbitMktC_HostAddress}}/api/usuarios
+Accept: application/json
+
+### guardar usuario
+POST {{BlumbitMktC_HostAddress}}/api/usuarios
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Name": "usuario2",
+    "Email": "test2@test.com",
+    "Password": "123456"
+}

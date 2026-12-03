@@ -11,12 +11,12 @@ public class RolesRepository(AppDbContext context)
 
     public async Task<IEnumerable<Roles>> GetAllRoles()
     {
-        return await _context.Roles.ToListAsync();
+        return await _context.Roles.ToListAsync(); //select * from roles
     }
 
     public async Task<Roles> GetRolById(int id)
     {
-        return await _context.Roles.FindAsync(id);
+        return await _context.Roles.FindAsync(id); //select * from roles where id = $id
     }
 
     public async Task<Roles> CreateRol(Roles rol)
