@@ -1,5 +1,7 @@
 using BlumbitMktC.Data;
+using BlumbitMktC.Dto;
 using BlumbitMktC.Entities;
+using BlumbitMktC.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,30 +9,29 @@ namespace BlumbitMktC.Controllers
 {
     [Route("api/usuarios")]
     [ApiController]
-    public class UsuariosController(AppDbContext context) : ControllerBase
+    public class UsuariosController(IUsuariosService usuarioService) : ControllerBase
     {
-        private readonly AppDbContext _context = context;
+        private readonly IUsuariosService _usuarioService = usuarioService;
 
         [HttpGet]
-        public async Task<ActionResult<Usuarios>> GetAllusuarios()
+        public async Task<ActionResult<UsuarioDto>> GetAllusuarios()
         {
-            var usuario = await _context.Usuarios.FindAsync(2);
+            var usuario = await _usuarioService.GetAllUsuarios();
             return Ok(usuario);
         }
 
-        [HttpGet]
-        public async Task<ActionResult<Usuarios>> GetUsuarioById()
+        [HttpGet("{id}")]
+        public async Task<ActionResult<UsuarioDto>> GetUsuarioById(int id)
         {
-            var usuario = await _context.Usuarios.FindAsync(2);
+            var usuario = await _usuarioService.GetUsuarioById(id);
             return Ok(usuario);
         }
 
         [HttpPost]
-        public async Task<ActionResult<Usuarios>> CreateUsuario([FromBody] Usuarios usuario)
+        public async Task<ActionResult<UsuarioDto>> CreateUsuario([FromBody] CreateUsuarioDto usuarioDto)
         {
-            _context.Usuarios.Add(usuario);
-            await _context.SaveChangesAsync();
-            return CreatedAtAction(null, usuario);
+
+            return CreatedAtAction(null, await _usuarioService.CreateUsuario(usuarioDto));
         }
     }
 }

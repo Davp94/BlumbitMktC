@@ -16,8 +16,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 //repositories
 builder.Services.AddScoped<RolesRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuariosRepository>();
+
 //services
 builder.Services.AddScoped<RolesService>();
+builder.Services.AddScoped<IUsuariosService, UsuariosService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
