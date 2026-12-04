@@ -35,7 +35,7 @@ Accept: application/json
 
 -------------------
 
-### Get usuario by Id
+### Get usuarios
 GET {{BlumbitMktC_HostAddress}}/api/usuarios
 Accept: application/json
 
@@ -45,7 +45,17 @@ Content-Type: application/json
 Accept: application/json
 
 {
-    "Name": "usuario2",
-    "Email": "test2@test.com",
+    "Email": "test3@test.com",
+    "Password": "123456"
+}
+
+### actualizar usuario
+PUT {{BlumbitMktC_HostAddress}}/api/usuarios/4
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Name": "usuario4",
+    "Email": "test3@test.com",
     "Password": "123456"
 }
