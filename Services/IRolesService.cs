@@ -7,7 +7,7 @@ public interface IRolesService
 {
     Task<IEnumerable<RolResponseDto>> GetAllRoles();
 
-    Task<RolResponseDto> GetRolById();
+    Task<RolResponseDto> GetRolById(int id);
 
     Task<RolResponseDto> CreateRol(CreateRolDto dto);
 
