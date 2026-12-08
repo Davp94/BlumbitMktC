@@ -11,12 +11,22 @@ public class RolesRepository(AppDbContext context)
 
     public async Task<IEnumerable<Roles>> GetAllRoles()
     {
-        return await _context.Roles.ToListAsync(); //select * from roles
+        return await _context.Roles
+        .Include(r=>r.Permisos).ToListAsync(); //select * from roles
     }
 
     public async Task<Roles> GetRolById(int id)
     {
-        return await _context.Roles.FindAsync(id); //select * from roles where id = $id
+        return await _context.Roles
+            .Include(r=>r.Permisos)
+            .FirstOrDefaultAsync(r=> r.Id == id); //select * from roles where id = $id
+    }
+
+    public async Task<List<Permisos>> GetPermisosByIds(List<int> permisosIds)
+    {
+        return await _context.Permisos
+        .Where(p=> permisosIds.Contains(p.Id))
+        .ToListAsync();
     }
 
     public async Task<Roles> CreateRol(Roles rol)

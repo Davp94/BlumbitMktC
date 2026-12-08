@@ -18,4 +18,6 @@ public class Roles
 
     [Column("descripcion")]
     public string? Descripcion { get; set; }
+    public ICollection<UsuarioRoles> UsuarioRoles { get; set; } = [];
+    public ICollection<Permisos> Permisos { get; set; } = [];
 }
