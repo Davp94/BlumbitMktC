@@ -49,7 +49,28 @@ Accept: application/json
     "Password": "123456"
 }
 
+### guardar usuario rrhh
+POST {{BlumbitMktC_HostAddress}}/api/usuarios
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Email": "test3@test.com",
+    "Password": "123456"
+}
+
 ### actualizar usuario
+PUT {{BlumbitMktC_HostAddress}}/api/usuarios/4
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Name": "usuario4",
+    "Email": "test3@test.com",
+    "Password": "123456"
+}
+
+### actualizar usuario II
 PUT {{BlumbitMktC_HostAddress}}/api/usuarios/4
 Content-Type: application/json
 Accept: application/json

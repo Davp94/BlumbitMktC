@@ -1,3 +1,4 @@
+using BlumbitMktC.Dto;
 using BlumbitMktC.Entities;
 using BlumbitMktC.Services;
 using Microsoft.AspNetCore.Http;
@@ -12,28 +13,28 @@ namespace BlumbitMktC.Controllers
         private readonly RolesService _rolesService = rolesService;
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Roles>>> GetAllRoles()
+        public async Task<ActionResult<IEnumerable<RolResponseDto>>> GetAllRoles()
         {
             var roles = await _rolesService.GetAllRoles();
             return Ok(roles);
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<IEnumerable<Roles>>> GetRolById(int id)
+        public async Task<ActionResult<IEnumerable<RolResponseDto>>> GetRolById(int id)
         {
             var roles = await _rolesService.GetRolById(id); // new Roles {}
             return Ok(roles);
         }
 
         [HttpPost]
-        public async Task<ActionResult<Roles>> CreateRol([FromBody] Roles rol)
+        public async Task<ActionResult<Roles>> CreateRol([FromBody] CreateRolDto rol)
         {
             var createdRol = await _rolesService.CreateRol(rol);
             return CreatedAtAction(nameof(GetRolById), new { id = createdRol.Id}, createdRol);
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<IEnumerable<Roles>>> UpdateRol(int id, [FromBody] Roles rol)
+        public async Task<ActionResult<IEnumerable<RolResponseDto>>> UpdateRol(int id, [FromBody] UpdateRolDto rol)
         {
             var updatedRol = await _rolesService.UpdateRol(id, rol);
             return Ok(updatedRol);
@@ -42,7 +43,7 @@ namespace BlumbitMktC.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteRol(int id)
         {
-            await _rolesService.DeleteRol(new Roles { Id = id });
+            await _rolesService.DeleteRol(id);
             return NoContent();
         }
 
