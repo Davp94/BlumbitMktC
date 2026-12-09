@@ -1,6 +1,7 @@
 using BlumbitMktC.Data;
 using BlumbitMktC.Repository;
 using BlumbitMktC.Services;
+using BlumbitMktC.Validators;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -21,6 +22,10 @@ builder.Services.AddScoped<IUsuarioRepository, UsuariosRepository>();
 //services
 builder.Services.AddScoped<RolesService>();
 builder.Services.AddScoped<IUsuariosService, UsuariosService>();
+
+//fluent validators
+builder.Services.AddValidatorsFromAssemblyContaining<CreateRolValidator>();
+
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
