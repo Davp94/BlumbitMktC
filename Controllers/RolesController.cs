@@ -1,6 +1,7 @@
 using BlumbitMktC.Dto;
 using BlumbitMktC.Entities;
 using BlumbitMktC.Services;
+using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,9 +9,10 @@ namespace BlumbitMktC.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class RolesController(RolesService rolesService) : ControllerBase
+    public class RolesController(RolesService rolesService, IValidator<CreateRolDto> createRolValidator) : ControllerBase
     {
         private readonly RolesService _rolesService = rolesService;
+        private readonly IValidator<CreateRolDto> _createRolValidator = createRolValidator;
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<RolResponseDto>>> GetAllRoles()
@@ -29,6 +31,15 @@ namespace BlumbitMktC.Controllers
         [HttpPost]
         public async Task<ActionResult<Roles>> CreateRol([FromBody] CreateRolDto rol)
         {
+            var validationResult = await _createRolValidator.ValidateAsync(rol);
+            if (!validationResult.IsValid)
+            {
+                foreach (var error in validationResult.Errors)
+                {
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+                }
+                return ValidationProblem(ModelState);
+            }
             var createdRol = await _rolesService.CreateRol(rol);
             return CreatedAtAction(nameof(GetRolById), new { id = createdRol.Id}, createdRol);
         }

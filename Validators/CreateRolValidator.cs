@@ -6,7 +6,7 @@ namespace BlumbitMktC.Validators;
 
 public class CreateRolValidator : AbstractValidator<CreateRolDto>
 {
-    public void CreateRolDtoValidator()
+    public CreateRolValidator()
     {
         RuleFor(x=>x.Nombre)
             .NotEmpty().WithMessage("El nombre no puede estar vacio")

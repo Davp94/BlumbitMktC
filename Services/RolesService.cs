@@ -1,6 +1,7 @@
 using System;
 using BlumbitMktC.Dto;
 using BlumbitMktC.Entities;
+using BlumbitMktC.Exceptions;
 using BlumbitMktC.Mappers;
 using BlumbitMktC.Repository;
 
@@ -19,15 +20,23 @@ public class RolesService(RolesRepository rolesRepository) : IRolesService
     public async Task<RolResponseDto> GetRolById(int id)
     {
         var rol = await _rolesRepository.GetRolById(id);
+        if(rol == null)
+        {
+            throw new NotFoundException("Rol", id);
+        }
         return RolesMapper.ToResponseDto(rol);
     }
 
     public async Task<RolResponseDto> CreateRol(CreateRolDto dto)
     {
+        if(dto.Nombre == "rol1")
+        {
+            throw new ConflictException($"Usuario con nombre {dto.Nombre} ya existe");
+        }
         var permisos = await _rolesRepository.GetPermisosByIds(dto.PermisosIds);
         var rol = RolesMapper.ToEntity(dto, permisos);
         var created = await _rolesRepository.CreateRol(rol);
-        return RolesMapper.ToResponseDto(rol);
+        return RolesMapper.ToResponseDto(created);
     }
 
     public async Task<RolResponseDto> UpdateRol(int id, UpdateRolDto dto)

@@ -1,14 +1,31 @@
+using System.Diagnostics;
 using BlumbitMktC.Data;
+using BlumbitMktC.Exceptions;
 using BlumbitMktC.Repository;
 using BlumbitMktC.Services;
 using BlumbitMktC.Validators;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = ctx =>
+    {
+        var http = ctx.HttpContext;
+        ctx.ProblemDetails.Instance = $"{http.Request.Method} {http.Request.Path}";
+        ctx.ProblemDetails.Extensions["traceId"] = Activity.Current.Id;
+    };
+});
+
 //Add config DB
 var connectionString =  builder.Configuration.GetConnectionString("DefaultConnection");
+
+//add error handlers
+builder.Services.AddExceptionHandler<AppExceptionHandler>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // Add services to the container.
 
@@ -32,6 +49,13 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    SuppressDiagnosticsCallback = ctx => ctx.HttpContext.Response.StatusCode < 500
+});
+
+app.UseStatusCodePages();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
