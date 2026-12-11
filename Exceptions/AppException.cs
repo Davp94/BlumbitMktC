@@ -19,5 +19,8 @@ public sealed class NotFoundException(string resource, object id)
 public sealed class BusinessRuleException(string message, string errorCode) 
 : AppException(message, StatusCodes.Status422UnprocessableEntity, errorCode);
 
+public sealed class UnauthorizedException(string message)
+: AppException (message, StatusCodes.Status401Unauthorized, "unauthorized");
+
 
 

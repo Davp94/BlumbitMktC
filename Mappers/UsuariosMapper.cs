@@ -21,7 +21,7 @@ public static class UsuariosMapper
         {
             Name = dto.Email,
             Email = dto.Email,
-            Password = dto.Password
+            Password = BCrypt.Net.BCrypt.HashPassword(dto.Password)
         };
 
         foreach(var rolId in dto.RolIds)
@@ -42,8 +42,11 @@ public static class UsuariosMapper
     {
         usuario.Name = dto.Name;
         usuario.Email = dto.Email;
-        usuario.Password = dto.Password;
-
+        if (!string.IsNullOrWhiteSpace(dto.Password))
+        {
+            usuario.Password = BCrypt.Net.BCrypt.HashPassword(dto.Password);    
+        }
+        
         var targetRolIds = dto.RolIds.ToHashSet();
 
         foreach(var existing in usuario.UsuarioRoles)
