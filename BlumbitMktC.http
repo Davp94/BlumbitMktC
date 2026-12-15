@@ -14,8 +14,9 @@ Content-Type: application/json
 Accept: application/json
 
 {
-    "Nombre": "bbbbbbbbbb",
-    "Descripcion": "bbbbbbbbb"
+    "Nombre": "RRHH",
+    "Descripcion": "Rol RRHH",
+    "PermisosIds": [1]
 }
 
 ### update rol
@@ -46,7 +47,8 @@ Accept: application/json
 
 {
     "Email": "test3@test.com",
-    "Password": "123456"
+    "Password": "Password!1",
+    "RolIds": [1]
 }
 
 ### guardar usuario rrhh
@@ -79,4 +81,14 @@ Accept: application/json
     "Name": "usuario4",
     "Email": "test3@test.com",
     "Password": "123456"
+}
+
+### AUTH LOGIN
+POST {{BlumbitMktC_HostAddress}}/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Email": "test3@test.com",
+    "Password": "Password!1"
 }

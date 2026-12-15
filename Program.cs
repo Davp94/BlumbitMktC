@@ -1,12 +1,17 @@
 using System.Diagnostics;
+using System.Text;
+using BlumbitMktC.Configs;
 using BlumbitMktC.Data;
 using BlumbitMktC.Exceptions;
 using BlumbitMktC.Repository;
 using BlumbitMktC.Services;
 using BlumbitMktC.Validators;
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.IdentityModel.Tokens.Experimental;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +28,25 @@ builder.Services.AddProblemDetails(options =>
 //Add config DB
 var connectionString =  builder.Configuration.GetConnectionString("DefaultConnection");
 
+//add configs
+builder.Services.Configure<JwtSetting>(builder.Configuration.GetSection(JwtSetting.SectionName));
+var jwtSettings = builder.Configuration.GetSection(JwtSetting.SectionName).Get<JwtSetting>()
+    ??throw new InvalidOperationException("jwtConfiguration no encontrado");
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(option =>
+    {
+        option.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtSettings.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwtSettings.Audience,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey))
+        };
+    });
 //add error handlers
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -39,6 +63,7 @@ builder.Services.AddScoped<IUsuarioRepository, UsuariosRepository>();
 //services
 builder.Services.AddScoped<RolesService>();
 builder.Services.AddScoped<IUsuariosService, UsuariosService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 //fluent validators
 builder.Services.AddValidatorsFromAssemblyContaining<CreateRolValidator>();
@@ -69,6 +94,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
