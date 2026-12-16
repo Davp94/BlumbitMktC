@@ -2,6 +2,7 @@ using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using BlumbitMktC.Authorization;
 using BlumbitMktC.Configs;
 using BlumbitMktC.Dto;
 using BlumbitMktC.Entities;
@@ -36,46 +37,47 @@ public class AuthService(
     {
         var usuario = await _usuarioRepository.GetUsuarioByEmailWithPermisos(email);
         
-        var roles = usuario.UsuarioRoles.Where(ur=>ur.IsActive)
+        return BuildAuthUser(usuario);
+    }
+
+    private static AuthUserDto BuildAuthUser(Usuarios usuario)
+    {
+         var roles = usuario.UsuarioRoles.Where(ur=>ur.IsActive)
         .Select(ur=>ur.Rol).ToList();
 
-        var permisos = roles.SelectMany(r=>r.Permisos).Select(p=>p.Subject+":"+p.Action)
+         var permisos = roles.SelectMany(r=>r.Permisos).Select(p=>FormatPermiso(p))
         .ToList();
 
         var rolesNames = roles.Select(r=>r.Nombre).ToList();
-        
+
         return new AuthUserDto(usuario.Email, rolesNames, permisos);
     }
 
+    private static string FormatPermiso(Permisos permiso)
+    {
+        return $"{permiso.Subject.Trim().ToLowerInvariant()}:{permiso.Action.Trim().ToLowerInvariant()}";
+    }
     private AuthResponseDto BuildAuthResponse(Usuarios usuario)
     {
-        var roles = usuario.UsuarioRoles.Where(ur=>ur.IsActive)
-        .Select(ur=>ur.Rol).ToList();
-
-        var permisos = roles.SelectMany(r=>r.Permisos).Select(p=>p.Subject+":"+p.Action)
-        .ToList();
-
-        var rolesNames = roles.Select(r=>r.Nombre).ToList();
-
-        var userDto = new AuthUserDto(usuario.Email, rolesNames, permisos);
+        var userDto = BuildAuthUser(usuario);
 
         var expiration = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes);
 
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, usuario.Id.ToString()),
-            new(ClaimTypes.Name, usuario.Name),
-            new(ClaimTypes.Email, usuario.Email)
+            new(AuthClaims.Subject, usuario.Id.ToString()),
+            new(AuthClaims.Name, usuario.Name),
+            new(AuthClaims.Email, usuario.Email)
         };
 
-        foreach(var role in rolesNames)
+        foreach(var role in userDto.Roles)
         {
-            claims.Add(new Claim(ClaimTypes.Role, role));
+            claims.Add(new Claim(AuthClaims.Role, role));
         }
 
-        foreach(var permiso in permisos)
+        foreach(var permiso in userDto.permisos)
         {
-            claims.Add(new Claim("permiso", permiso));
+            claims.Add(new Claim(AuthClaims.Permission, permiso));
         }
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecretKey));

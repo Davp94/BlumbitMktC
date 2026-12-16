@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using BlumbitMktC.Authorization;
 using BlumbitMktC.Configs;
 using BlumbitMktC.Data;
 using BlumbitMktC.Exceptions;
@@ -8,6 +9,7 @@ using BlumbitMktC.Services;
 using BlumbitMktC.Validators;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -35,6 +37,7 @@ var jwtSettings = builder.Configuration.GetSection(JwtSetting.SectionName).Get<J
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(option =>
     {
+        option.MapInboundClaims = false;
         option.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -44,9 +47,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
+            NameClaimType = AuthClaims.Name,
+            RoleClaimType = AuthClaims.Role
         };
     });
+builder.Services.AddAuthorization();
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermisoPolicyProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, PermisoAuthorizationHandler>();
 //add error handlers
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

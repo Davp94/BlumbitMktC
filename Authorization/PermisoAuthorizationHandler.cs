@@ -14,10 +14,10 @@ public class PermisoAuthorizationHandler : AuthorizationHandler<PermisoRequireme
             return Task.CompletedTask;
         }
 
-        var requiredPermiso = (requirement.Subject, requirement.Action);
+        var requiredPermiso = $"{requirement.Subject}:{requirement.Action}";
 
         var hasPermiso = context.User.Claims.Any(c=>
-            c.Type == "permiso" && c.Value == requiredPermiso.ToString()
+            c.Type == AuthClaims.Permission && c.Value == requiredPermiso.ToString()
         );
 
         if(hasPermiso)

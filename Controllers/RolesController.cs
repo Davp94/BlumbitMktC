@@ -2,6 +2,7 @@ using BlumbitMktC.Dto;
 using BlumbitMktC.Entities;
 using BlumbitMktC.Services;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +16,7 @@ namespace BlumbitMktC.Controllers
         private readonly IValidator<CreateRolDto> _createRolValidator = createRolValidator;
 
         [HttpGet]
+        [Authorize]
         public async Task<ActionResult<IEnumerable<RolResponseDto>>> GetAllRoles()
         {
             var roles = await _rolesService.GetAllRoles();
@@ -22,6 +24,7 @@ namespace BlumbitMktC.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<ActionResult<IEnumerable<RolResponseDto>>> GetRolById(int id)
         {
             var roles = await _rolesService.GetRolById(id); // new Roles {}
@@ -29,6 +32,7 @@ namespace BlumbitMktC.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "ADMIN")]
         public async Task<ActionResult<Roles>> CreateRol([FromBody] CreateRolDto rol)
         {
             var validationResult = await _createRolValidator.ValidateAsync(rol);
@@ -45,6 +49,7 @@ namespace BlumbitMktC.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "ADMIN")]
         public async Task<ActionResult<IEnumerable<RolResponseDto>>> UpdateRol(int id, [FromBody] UpdateRolDto rol)
         {
             var updatedRol = await _rolesService.UpdateRol(id, rol);
@@ -52,6 +57,7 @@ namespace BlumbitMktC.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> DeleteRol(int id)
         {
             await _rolesService.DeleteRol(id);

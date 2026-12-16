@@ -2,6 +2,7 @@ using BlumbitMktC.Data;
 using BlumbitMktC.Dto;
 using BlumbitMktC.Entities;
 using BlumbitMktC.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,6 +15,7 @@ namespace BlumbitMktC.Controllers
         private readonly IUsuariosService _usuarioService = usuarioService;
 
         [HttpGet]
+        [Authorize]
         public async Task<ActionResult<UsuarioDto>> GetAllusuarios()
         {
             var usuario = await _usuarioService.GetAllUsuarios();
@@ -21,6 +23,7 @@ namespace BlumbitMktC.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<ActionResult<UsuarioDto>> GetUsuarioById(int id)
         {
             var usuario = await _usuarioService.GetUsuarioById(id);
@@ -28,6 +31,7 @@ namespace BlumbitMktC.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<ActionResult<UsuarioDto>> CreateUsuario([FromBody] CreateUsuarioDto usuarioDto)
         {
 

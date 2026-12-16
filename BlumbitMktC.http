@@ -2,6 +2,7 @@
 
 ### Get all roles
 GET {{BlumbitMktC_HostAddress}}/api/roles
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2IiwibmFtZSI6InRlc3RScmhoQHRlc3QuY29tIiwiZW1haWwiOiJ0ZXN0UnJoaEB0ZXN0LmNvbSIsInJvbGUiOiJSUkhIIiwicGVybWlzbyI6InVzdWFyaW9zOmNyZWFyIiwiZXhwIjoxNzk3Mzg0NTczLCJpc3MiOiJCbHVtYml0TWt0YyIsImF1ZCI6IkJsdW1iaXRNa3RjLkNsaWVudHMifQ.FHCL_pudBWigBUTXJtFWFwruyNp-gXeYct0vnHI_Bp4
 Accept: application/json
 
 ### Get rol by id
@@ -10,12 +11,13 @@ Accept: application/json
 
 ### guardar rol
 POST {{BlumbitMktC_HostAddress}}/api/roles
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2IiwibmFtZSI6InRlc3RScmhoQHRlc3QuY29tIiwiZW1haWwiOiJ0ZXN0UnJoaEB0ZXN0LmNvbSIsInJvbGUiOiJSUkhIIiwicGVybWlzbyI6InVzdWFyaW9zOmNyZWFyIiwiZXhwIjoxNzk3Mzg0NTczLCJpc3MiOiJCbHVtYml0TWt0YyIsImF1ZCI6IkJsdW1iaXRNa3RjLkNsaWVudHMifQ.FHCL_pudBWigBUTXJtFWFwruyNp-gXeYct0vnHI_Bp4
 Content-Type: application/json
 Accept: application/json
 
 {
-    "Nombre": "RRHH",
-    "Descripcion": "Rol RRHH",
+    "Nombre": "VENTAS",
+    "Descripcion": "Rol Ventas",
     "PermisosIds": [1]
 }
 
@@ -38,6 +40,7 @@ Accept: application/json
 
 ### Get usuarios
 GET {{BlumbitMktC_HostAddress}}/api/usuarios
+#Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0IiwibmFtZSI6InRlc3QzQHRlc3QuY29tIiwiZW1haWwiOiJ0ZXN0M0B0ZXN0LmNvbSIsInJvbGUiOiJBRE1JTiIsInBlcm1pc28iOiJ1c3VhcmlvczpjcmVhciIsImV4cCI6MTc5NzM4NDM3MCwiaXNzIjoiQmx1bWJpdE1rdGMiLCJhdWQiOiJCbHVtYml0TWt0Yy5DbGllbnRzIn0.gVKq9ED7QpRS4STveipLTWDtqeHa9Sbp4fEsFjnL85w
 Accept: application/json
 
 ### guardar usuario
@@ -46,9 +49,9 @@ Content-Type: application/json
 Accept: application/json
 
 {
-    "Email": "test3@test.com",
+    "Email": "testRrhh@test.com",
     "Password": "Password!1",
-    "RolIds": [1]
+    "RolIds": [2]
 }
 
 ### guardar usuario rrhh
@@ -89,6 +92,6 @@ Content-Type: application/json
 Accept: application/json
 
 {
-    "Email": "test3@test.com",
+    "Email": "testRrhh@test.com",
     "Password": "Password!1"
 }
