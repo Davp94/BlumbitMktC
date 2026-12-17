@@ -66,10 +66,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 //repositories
 builder.Services.AddScoped<RolesRepository>();
+builder.Services.AddScoped<CategoriasRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuariosRepository>();
 
 //services
 builder.Services.AddScoped<RolesService>();
+builder.Services.AddScoped<ICategoriasService, CategoriasService>();
 builder.Services.AddScoped<IUsuariosService, UsuariosService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 

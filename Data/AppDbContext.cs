@@ -18,6 +18,10 @@ public class AppDbContext : DbContext
 
     public DbSet<UsuarioRoles> UsuarioRoles => Set<UsuarioRoles>();
 
+    public DbSet<Categorias> Categorias => Set<Categorias>();
+
+    public DbSet<Productos> Productos => Set<Productos>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -115,6 +119,68 @@ public class AppDbContext : DbContext
            .HasColumnName("action")
            .HasMaxLength(100)
            .IsRequired();
+        });
+
+        modelBuilder.Entity<Productos>(entity =>
+        {
+            entity.ToTable("productos");
+
+            entity.HasKey(producto => producto.Id);
+
+            entity.Property(producto => producto.Id)
+                .HasColumnName("id")
+                .ValueGeneratedOnAdd();
+
+            entity.Property(producto => producto.Nombre)
+                .HasColumnName("nombre")
+                .HasMaxLength(200)
+                .IsRequired();
+
+            entity.Property(producto => producto.Descripcion)
+                .HasColumnName("descripcion")
+                .HasColumnType("text");
+
+            entity.Property(producto => producto.CodigoBarra)
+                .HasColumnName("codigo_barra")
+                .HasMaxLength(100);
+
+            entity.Property(producto => producto.UnidadMedida)
+                .HasColumnName("unidad_medida")
+                .HasMaxLength(50);
+
+            entity.Property(producto => producto.Marca)
+                .HasColumnName("marca")
+                .HasMaxLength(100);
+
+            entity.Property(producto => producto.CategoriaId)
+                .HasColumnName("categoria_id")
+                .IsRequired();
+
+            entity.Property(producto => producto.PrecioVentaActual)
+                .HasColumnName("precio_venta_actual")
+                .HasPrecision(12, 2)
+                .IsRequired();
+
+            entity.Property(producto => producto.StockMinimo)
+                .HasColumnName("stock_minimo");
+
+            entity.Property(producto => producto.Imagen)
+                .HasColumnName("imagen")
+                .HasMaxLength(255);
+
+            entity.Property(producto => producto.Estado)
+                .HasColumnName("estado")
+                .IsRequired();
+
+            entity.Property(producto => producto.FechaRegistro)
+                .HasColumnName("fecha_registro")
+                .HasColumnType("date")
+                .IsRequired();
+
+            entity.HasOne<Categorias>()
+                .WithMany()
+                .HasForeignKey(producto => producto.CategoriaId)
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         modelBuilder.Entity<Roles>()
