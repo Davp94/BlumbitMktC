@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Text;
+using Amazon.Runtime;
+using Amazon.S3;
 using BlumbitMktC.Authorization;
 using BlumbitMktC.Configs;
 using BlumbitMktC.Data;
@@ -26,6 +28,19 @@ builder.Services.AddProblemDetails(options =>
         ctx.ProblemDetails.Instance = $"{http.Request.Method} {http.Request.Path}";
         ctx.ProblemDetails.Extensions["traceId"] = Activity.Current.Id;
     };
+});
+//add config S3
+var s3Settings = builder.Configuration.GetSection(S3Options.SectionName).Get<S3Options>();
+
+builder.Services.AddSingleton<IAmazonS3>(sp =>
+{
+    var awsService = sp.GetRequiredService<IOptions<S3Options>>().Value;
+    var config = new AmazonS3Config
+    {
+        ServiceURL = awsService.ServiceUrl,
+        AuthenticationRegion = awsService.Region
+    };
+    return new AmazonS3Client(new BasicAWSCredentials(awsService.AccessKey, awsService.Secretkey), config);
 });
 
 //Add config DB
