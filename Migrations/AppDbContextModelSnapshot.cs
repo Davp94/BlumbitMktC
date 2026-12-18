@@ -84,6 +84,73 @@ namespace BlumbitMktC.Migrations
                     b.ToTable("permisos", (string)null);
                 });
 
+            modelBuilder.Entity("BlumbitMktC.Entities.Productos", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoriaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("categoria_id");
+
+                    b.Property<string>("CodigoBarra")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("codigo_barra");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("text")
+                        .HasColumnName("descripcion");
+
+                    b.Property<bool>("Estado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("estado");
+
+                    b.Property<DateOnly>("FechaRegistro")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_registro");
+
+                    b.Property<string>("Imagen")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("imagen");
+
+                    b.Property<string>("Marca")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("marca");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nombre");
+
+                    b.Property<decimal>("PrecioVentaActual")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("precio_venta_actual");
+
+                    b.Property<int?>("StockMinimo")
+                        .HasColumnType("integer")
+                        .HasColumnName("stock_minimo");
+
+                    b.Property<string>("UnidadMedida")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("unidad_medida");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.ToTable("productos", (string)null);
+                });
+
             modelBuilder.Entity("BlumbitMktC.Entities.Roles", b =>
                 {
                     b.Property<int>("Id")
@@ -195,6 +262,17 @@ namespace BlumbitMktC.Migrations
                     b.HasIndex("RolesId");
 
                     b.ToTable("permiso_role", (string)null);
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.Productos", b =>
+                {
+                    b.HasOne("BlumbitMktC.Entities.Categorias", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
                 });
 
             modelBuilder.Entity("BlumbitMktC.Entities.UsuarioRoles", b =>

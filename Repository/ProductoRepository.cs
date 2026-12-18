@@ -13,7 +13,7 @@ public class ProductoRepository(AppDbContext context) : IProductoRepository
     public async Task<(List<Productos>, int TotalCount)> GetProductosPaged(PageRequest request)
     {
         var query = _context.Productos
-            .Include(p=>p.CategoriaId)
+            .Include(p=>p.Categoria)
             .AsQueryable();
         
         query = ApplySearch(query, request.Search);

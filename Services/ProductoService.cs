@@ -28,7 +28,7 @@ public class ProductoService(IProductoRepository productoRepository) : IProducto
         var pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
         var pageSize = request.PageSize < 1 
             ? 10
-            : 20;
+            : Math.Min(request.PageSize, 100);
         
         return request with
         {

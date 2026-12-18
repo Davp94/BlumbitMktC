@@ -177,7 +177,7 @@ public class AppDbContext : DbContext
                 .HasColumnType("date")
                 .IsRequired();
 
-            entity.HasOne<Categorias>()
+            entity.HasOne(producto => producto.Categoria)
                 .WithMany()
                 .HasForeignKey(producto => producto.CategoriaId)
                 .OnDelete(DeleteBehavior.NoAction);

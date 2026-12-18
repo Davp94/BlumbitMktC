@@ -3,6 +3,7 @@ using System.Text;
 using BlumbitMktC.Authorization;
 using BlumbitMktC.Configs;
 using BlumbitMktC.Data;
+using BlumbitMktC.Data.Seeding;
 using BlumbitMktC.Exceptions;
 using BlumbitMktC.Repository;
 using BlumbitMktC.Services;
@@ -68,12 +69,17 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<RolesRepository>();
 builder.Services.AddScoped<CategoriasRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuariosRepository>();
+builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 
 //services
 builder.Services.AddScoped<RolesService>();
 builder.Services.AddScoped<ICategoriasService, CategoriasService>();
 builder.Services.AddScoped<IUsuariosService, UsuariosService>();
+builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+//data seeding
+builder.Services.AddScoped<DataSeeder>();
 
 //fluent validators
 builder.Services.AddValidatorsFromAssemblyContaining<CreateRolValidator>();
@@ -84,6 +90,13 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+if (app.Configuration.GetValue<bool>("DataSeeding:Enabled"))
+{
+    using var scope = app.Services.CreateScope();
+    var seeder = scope.ServiceProvider.GetRequiredService<DataSeeder>();
+    await seeder.SeedAsync();
+}
 
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {

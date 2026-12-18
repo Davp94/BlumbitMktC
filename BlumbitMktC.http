@@ -92,6 +92,79 @@ Content-Type: application/json
 Accept: application/json
 
 {
-    "Email": "testRrhh@test.com",
-    "Password": "Password!1"
+    "Email": "alberto.6@yahoo.com",
+    "Password": "Password123!"
 }
+
+###
+@productosToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMiIsIm5hbWUiOiJBbGJlcnRvIFplcGVkYSIsImVtYWlsIjoiYWxiZXJ0by42QHlhaG9vLmNvbSIsInJvbGUiOiJWRU5UQVMiLCJwZXJtaXNvIjpbInVzdWFyaW9zOmNyZWFyIiwidmVudGFzOmNyZWF0ZSIsInZlbnRhczp1cGRhdGUiLCJ2ZW50YXM6ZGVsZXRlIiwidmVudGFzOnJlYWQiLCJjbGllbnRlczpjcmVhdGUiLCJjbGllbnRlczp1cGRhdGUiLCJjbGllbnRlczpkZWxldGUiLCJjbGllbnRlczpyZWFkIiwiYWxtYWNlbmVzOmNyZWF0ZSIsImFsbWFjZW5lczp1cGRhdGUiLCJhbG1hY2VuZXM6ZGVsZXRlIiwiYWxtYWNlbmVzOnJlYWQiLCJzdWN1cnNhbGVzOmNyZWF0ZSIsInN1Y3Vyc2FsZXM6dXBkYXRlIiwic3VjdXJzYWxlczpkZWxldGUiLCJzdWN1cnNhbGVzOnJlYWQiLCJpbnZlbnRhcmlvOmNyZWF0ZSIsImludmVudGFyaW86dXBkYXRlIiwiaW52ZW50YXJpbzpkZWxldGUiLCJpbnZlbnRhcmlvOnJlYWQiXSwiZXhwIjoxNzk3NTU3MzkxLCJpc3MiOiJCbHVtYml0TWt0YyIsImF1ZCI6IkJsdW1iaXRNa3RjLkNsaWVudHMifQ.XXYbXNLZj7Owx6ytnZ61OH7btdeIZ0nMLTtU5do-VoQ
+
+### Productos - default pagination (page 1, 10 items)
+GET {{BlumbitMktC_HostAddress}}/api/productos
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - first page with 5 items
+GET {{BlumbitMktC_HostAddress}}/api/productos?pageNumber=1&pageSize=5
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - second page with 5 items
+GET {{BlumbitMktC_HostAddress}}/api/productos?pageNumber=2&pageSize=5
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - page size over the 100-item limit (normalized to 100)
+GET {{BlumbitMktC_HostAddress}}/api/productos?pageNumber=1&pageSize=150
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - invalid page values (normalized to page 1, size 10)
+GET {{BlumbitMktC_HostAddress}}/api/productos?pageNumber=0&pageSize=0
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - page beyond available results (expect empty items)
+GET {{BlumbitMktC_HostAddress}}/api/productos?pageNumber=9999&pageSize=10
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - filter active products
+GET {{BlumbitMktC_HostAddress}}/api/productos?estado=true
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - filter by category name (replace with an existing category)
+GET {{BlumbitMktC_HostAddress}}/api/productos?categoriaNombre=Electr%C3%B3nica
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - filter by brand (replace with an existing brand)
+GET {{BlumbitMktC_HostAddress}}/api/productos?marca=Acme
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - filter by description text
+GET {{BlumbitMktC_HostAddress}}/api/productos?descripcion=inal%C3%A1mbrico
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - global search across product fields
+GET {{BlumbitMktC_HostAddress}}/api/productos?search=leche
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - sort by name ascending
+GET {{BlumbitMktC_HostAddress}}/api/productos?sortBy=nombre&sortOrder=asc
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - sort by brand descending
+GET {{BlumbitMktC_HostAddress}}/api/productos?sortBy=marca&sortOrder=desc
+Authorization: Bearer {{productosToken}}
+Accept: application/json
+
+### Productos - combine category filter, descending sort, and pagination
+GET {{BlumbitMktC_HostAddress}}/api/productos?categoriaNombre=Electr%C3%B3nica&sortBy=nombre&sortOrder=desc&pageNumber=1&pageSize=5
+Authorization: Bearer {{productosToken}}
+Accept: application/json
