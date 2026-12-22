@@ -3,6 +3,7 @@ using System.Text;
 using Amazon.Runtime;
 using Amazon.S3;
 using BlumbitMktC.Authorization;
+using BlumbitMktC.Common;
 using BlumbitMktC.Configs;
 using BlumbitMktC.Data;
 using BlumbitMktC.Data.Seeding;
@@ -30,7 +31,7 @@ builder.Services.AddProblemDetails(options =>
     };
 });
 //add config S3
-var s3Settings = builder.Configuration.GetSection(S3Options.SectionName).Get<S3Options>();
+builder.Services.Configure<S3Options>(builder.Configuration.GetSection(S3Options.SectionName));
 
 builder.Services.AddSingleton<IAmazonS3>(sp =>
 {
@@ -38,7 +39,8 @@ builder.Services.AddSingleton<IAmazonS3>(sp =>
     var config = new AmazonS3Config
     {
         ServiceURL = awsService.ServiceUrl,
-        AuthenticationRegion = awsService.Region
+        AuthenticationRegion = awsService.Region,
+        ForcePathStyle = !string.IsNullOrWhiteSpace(awsService.ServiceUrl)
     };
     return new AmazonS3Client(new BasicAWSCredentials(awsService.AccessKey, awsService.Secretkey), config);
 });
@@ -87,6 +89,8 @@ builder.Services.AddScoped<IUsuarioRepository, UsuariosRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 
 //services
+builder.Services.AddScoped<IFileStorageService, FileService>();
+builder.Services.AddHostedService<BucketInitializer>();
 builder.Services.AddScoped<RolesService>();
 builder.Services.AddScoped<ICategoriasService, CategoriasService>();
 builder.Services.AddScoped<IUsuariosService, UsuariosService>();
