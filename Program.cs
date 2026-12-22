@@ -85,6 +85,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 //repositories
 builder.Services.AddScoped<RolesRepository>();
 builder.Services.AddScoped<CategoriasRepository>();
+builder.Services.AddScoped<ProveedoresRepository>();
+builder.Services.AddScoped<ClientesRepository>();
+builder.Services.AddScoped<SucursalesRepository>();
+builder.Services.AddScoped<AlmacenesRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuariosRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 
@@ -93,6 +97,10 @@ builder.Services.AddScoped<IFileStorageService, FileService>();
 builder.Services.AddHostedService<BucketInitializer>();
 builder.Services.AddScoped<RolesService>();
 builder.Services.AddScoped<ICategoriasService, CategoriasService>();
+builder.Services.AddScoped<IProveedoresService, ProveedoresService>();
+builder.Services.AddScoped<IClientesService, ClientesService>();
+builder.Services.AddScoped<ISucursalesService, SucursalesService>();
+builder.Services.AddScoped<IAlmacenesService, AlmacenesService>();
 builder.Services.AddScoped<IUsuariosService, UsuariosService>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<IAuthService, AuthService>();

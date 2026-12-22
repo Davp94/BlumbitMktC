@@ -22,6 +22,41 @@ namespace BlumbitMktC.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("BlumbitMktC.Entities.Almacenes", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Codigo")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("codigo");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("text")
+                        .HasColumnName("descripcion");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nombre");
+
+                    b.Property<int>("SucursalId")
+                        .HasColumnType("integer")
+                        .HasColumnName("sucursal_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SucursalId");
+
+                    b.ToTable("almacenes");
+                });
+
             modelBuilder.Entity("BlumbitMktC.Entities.Categorias", b =>
                 {
                     b.Property<int>("Id")
@@ -44,6 +79,50 @@ namespace BlumbitMktC.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("categorias");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.Clientes", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Correo")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("correo");
+
+                    b.Property<bool?>("Estado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("estado");
+
+                    b.Property<DateOnly?>("FechaNacimiento")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_nacimiento");
+
+                    b.Property<string>("NombreCompleto")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nombre_completo");
+
+                    b.Property<string>("NroIdentificacion")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("nro_identificacion");
+
+                    b.Property<string>("Telefono")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("telefono");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("clientes");
                 });
 
             modelBuilder.Entity("BlumbitMktC.Entities.Permisos", b =>
@@ -151,6 +230,56 @@ namespace BlumbitMktC.Migrations
                     b.ToTable("productos", (string)null);
                 });
 
+            modelBuilder.Entity("BlumbitMktC.Entities.Proveedores", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Contacto")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("contacto");
+
+                    b.Property<string>("Correo")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("correo");
+
+                    b.Property<bool?>("Estado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("estado");
+
+                    b.Property<string>("NroIdentificacion")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("nro_identificacion");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("text")
+                        .HasColumnName("observaciones");
+
+                    b.Property<string>("RazonSocial")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("razon_social");
+
+                    b.Property<string>("Telefono")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("telefono");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("proveedores");
+                });
+
             modelBuilder.Entity("BlumbitMktC.Entities.Roles", b =>
                 {
                     b.Property<int>("Id")
@@ -173,6 +302,44 @@ namespace BlumbitMktC.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("roles");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.Sucursales", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ciudad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("ciudad");
+
+                    b.Property<string>("Direccion")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("direccion");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nombre");
+
+                    b.Property<string>("Telefono")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("telefono");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("sucursales");
                 });
 
             modelBuilder.Entity("BlumbitMktC.Entities.UsuarioRoles", b =>
@@ -264,6 +431,17 @@ namespace BlumbitMktC.Migrations
                     b.ToTable("permiso_role", (string)null);
                 });
 
+            modelBuilder.Entity("BlumbitMktC.Entities.Almacenes", b =>
+                {
+                    b.HasOne("BlumbitMktC.Entities.Sucursales", "Sucursal")
+                        .WithMany("Almacenes")
+                        .HasForeignKey("SucursalId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Sucursal");
+                });
+
             modelBuilder.Entity("BlumbitMktC.Entities.Productos", b =>
                 {
                     b.HasOne("BlumbitMktC.Entities.Categorias", "Categoria")
@@ -312,6 +490,11 @@ namespace BlumbitMktC.Migrations
             modelBuilder.Entity("BlumbitMktC.Entities.Roles", b =>
                 {
                     b.Navigation("UsuarioRoles");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.Sucursales", b =>
+                {
+                    b.Navigation("Almacenes");
                 });
 
             modelBuilder.Entity("BlumbitMktC.Entities.Usuarios", b =>

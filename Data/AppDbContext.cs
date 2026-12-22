@@ -22,6 +22,14 @@ public class AppDbContext : DbContext
 
     public DbSet<Productos> Productos => Set<Productos>();
 
+    public DbSet<Proveedores> Proveedores => Set<Proveedores>();
+
+    public DbSet<Clientes> Clientes => Set<Clientes>();
+
+    public DbSet<Sucursales> Sucursales => Set<Sucursales>();
+
+    public DbSet<Almacenes> Almacenes => Set<Almacenes>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -180,6 +188,14 @@ public class AppDbContext : DbContext
             entity.HasOne(producto => producto.Categoria)
                 .WithMany()
                 .HasForeignKey(producto => producto.CategoriaId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<Almacenes>(entity =>
+        {
+            entity.HasOne(almacen => almacen.Sucursal)
+                .WithMany(sucursal => sucursal.Almacenes)
+                .HasForeignKey(almacen => almacen.SucursalId)
                 .OnDelete(DeleteBehavior.NoAction);
         });
 
