@@ -38,4 +38,7 @@ public class Proveedores
 
     [Column("estado")]
     public bool? Estado { get; set; }
+
+    [InverseProperty(nameof(global::BlumbitMktC.Entities.Compras.Proveedor))]
+    public ICollection<Compras> Compras { get; set; } = [];
 }

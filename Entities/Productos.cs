@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace BlumbitMktC.Entities;
 
 public class Productos
@@ -27,4 +29,10 @@ public class Productos
     public bool Estado { get; set; }
 
     public DateOnly FechaRegistro { get; set; }
+
+    [InverseProperty(nameof(AlmacenProducto.Producto))]
+    public ICollection<AlmacenProducto> AlmacenProductos { get; set; } = [];
+
+    [InverseProperty(nameof(DetalleCompra.Producto))]
+    public ICollection<DetalleCompra> DetallesCompra { get; set; } = [];
 }

@@ -27,4 +27,10 @@ public class Almacenes
     public int SucursalId { get; set; }
 
     public Sucursales Sucursal { get; set; } = null!;
+
+    [InverseProperty(nameof(AlmacenProducto.Almacen))]
+    public ICollection<AlmacenProducto> AlmacenProductos { get; set; } = [];
+
+    [InverseProperty(nameof(DetalleCompra.Almacen))]
+    public ICollection<DetalleCompra> DetallesCompra { get; set; } = [];
 }

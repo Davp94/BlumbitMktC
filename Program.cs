@@ -89,6 +89,8 @@ builder.Services.AddScoped<ProveedoresRepository>();
 builder.Services.AddScoped<ClientesRepository>();
 builder.Services.AddScoped<SucursalesRepository>();
 builder.Services.AddScoped<AlmacenesRepository>();
+builder.Services.AddScoped<ComprasRepository>();
+builder.Services.AddScoped<AlmacenProductoRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuariosRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 
@@ -101,6 +103,7 @@ builder.Services.AddScoped<IProveedoresService, ProveedoresService>();
 builder.Services.AddScoped<IClientesService, ClientesService>();
 builder.Services.AddScoped<ISucursalesService, SucursalesService>();
 builder.Services.AddScoped<IAlmacenesService, AlmacenesService>();
+builder.Services.AddScoped<IComprasService, ComprasService>();
 builder.Services.AddScoped<IUsuariosService, UsuariosService>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
