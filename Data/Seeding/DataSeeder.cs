@@ -22,14 +22,27 @@ public class DataSeeder(
         await SeedUsersAsync();
         await SeedCategoriasAsync();
         await SeedProductosAsync();
+        await SeedProveedoresAsync();
+        await SeedClientesAsync();
+        await SeedSucursalesAsync();
+        await SeedAlmacenesAsync();
+        await SeedComprasAsync();
+        await SeedAlmacenProductoAsync();
 
         _logger.LogInformation(
-            "Data seeding completed. Roles: {Roles}, Permisos: {Permisos}, Usuarios: {Usuarios}, Categorias: {Categorias}, Productos: {Productos}",
+            "Data seeding completed. Roles: {Roles}, Permisos: {Permisos}, Usuarios: {Usuarios}, Categorias: {Categorias}, Productos: {Productos}, Proveedores: {Proveedores}, Clientes: {Clientes}, Sucursales: {Sucursales}, Almacenes: {Almacenes}, Compras: {Compras}, DetalleCompras: {DetalleCompras}, AlmacenProductos: {AlmacenProductos}",
             await _context.Roles.CountAsync(),
             await _context.Permisos.CountAsync(),
             await _context.Usuarios.CountAsync(),
             await _context.Categorias.CountAsync(),
-            await _context.Productos.CountAsync());
+            await _context.Productos.CountAsync(),
+            await _context.Proveedores.CountAsync(),
+            await _context.Clientes.CountAsync(),
+            await _context.Sucursales.CountAsync(),
+            await _context.Almacenes.CountAsync(),
+            await _context.Compras.CountAsync(),
+            await _context.DetallesCompra.CountAsync(),
+            await _context.AlmacenProductos.CountAsync());
     }
 
     private async Task SeedRolesAndPermisosAsync()
@@ -271,6 +284,287 @@ public class DataSeeder(
         {
             _context.ChangeTracker.AutoDetectChangesEnabled = previousAutoDetect;
         }
+    }
+
+    private async Task SeedProveedoresAsync()
+    {
+        if (await _context.Proveedores.AnyAsync())
+        {
+            return;
+        }
+
+        Randomizer.Seed = new Random(BogusSeed);
+
+        var faker = new Faker("es");
+        var proveedores = Enumerable.Range(0, SeedData.ProveedorCount)
+            .Select(_ =>
+            {
+                var razonSocial = Truncate(faker.Company.CompanyName(), 255);
+                return new Proveedores
+                {
+                    RazonSocial = razonSocial,
+                    NroIdentificacion = faker.Random.Int(10_000_000, 99_999_999).ToString(),
+                    Contacto = Truncate(faker.Name.FullName(), 100),
+                    Telefono = Truncate(faker.Phone.PhoneNumber(), 20),
+                    Correo = Truncate(faker.Internet.Email(), 150),
+                    Observaciones = faker.Random.Bool(0.3f) ? faker.Lorem.Sentence(8) : null,
+                    Estado = faker.Random.Bool(0.9f)
+                };
+            })
+            .ToList();
+
+        _context.Proveedores.AddRange(proveedores);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task SeedClientesAsync()
+    {
+        if (await _context.Clientes.AnyAsync())
+        {
+            return;
+        }
+
+        Randomizer.Seed = new Random(BogusSeed);
+
+        var faker = new Faker("es");
+        var clientes = Enumerable.Range(0, SeedData.ClienteCount)
+            .Select(_ => new Clientes
+            {
+                NombreCompleto = Truncate(faker.Name.FullName(), 200),
+                NroIdentificacion = faker.Random.Int(10_000_000, 99_999_999).ToString(),
+                FechaNacimiento = faker.Random.Bool(0.7f)
+                    ? DateOnly.FromDateTime(faker.Date.Past(60, DateTime.Today.AddYears(-18)))
+                    : null,
+                Telefono = Truncate(faker.Phone.PhoneNumber(), 20),
+                Correo = faker.Random.Bool(0.8f) ? Truncate(faker.Internet.Email(), 150) : null,
+                Estado = faker.Random.Bool(0.9f)
+            })
+            .ToList();
+
+        _context.Clientes.AddRange(clientes);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task SeedSucursalesAsync()
+    {
+        if (await _context.Sucursales.AnyAsync())
+        {
+            return;
+        }
+
+        Randomizer.Seed = new Random(BogusSeed);
+
+        var faker = new Faker("es");
+        var sucursales = Enumerable.Range(0, SeedData.SucursalCount)
+            .Select(i => new Sucursales
+            {
+                Nombre = Truncate(SeedData.SucursalNombres[i], 100),
+                Direccion = Truncate(faker.Address.FullAddress(), 255),
+                Telefono = Truncate(faker.Phone.PhoneNumber(), 20),
+                Ciudad = Truncate(SeedData.Ciudades[i], 100)
+            })
+            .ToList();
+
+        _context.Sucursales.AddRange(sucursales);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task SeedAlmacenesAsync()
+    {
+        if (await _context.Almacenes.AnyAsync())
+        {
+            return;
+        }
+
+        Randomizer.Seed = new Random(BogusSeed);
+
+        var faker = new Faker("es");
+        var sucursales = await _context.Sucursales
+            .AsNoTracking()
+            .OrderBy(s => s.Id)
+            .ToListAsync();
+
+        if (sucursales.Count == 0)
+        {
+            throw new InvalidOperationException("No branches available to seed warehouses.");
+        }
+
+        var almacenes = new List<Almacenes>();
+        foreach (var sucursal in sucursales)
+        {
+            for (var i = 0; i < SeedData.AlmacenesPorSucursal; i++)
+            {
+                var nombre = SeedData.AlmacenNombres[i % SeedData.AlmacenNombres.Length];
+                almacenes.Add(new Almacenes
+                {
+                    Nombre = Truncate($"{nombre} {sucursal.Nombre}", 100),
+                    Codigo = Truncate($"ALM-{sucursal.Id:D3}-{i + 1:D2}", 100),
+                    Descripcion = faker.Random.Bool(0.7f) ? faker.Lorem.Sentence(8) : null,
+                    SucursalId = sucursal.Id
+                });
+            }
+        }
+
+        _context.Almacenes.AddRange(almacenes);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task SeedComprasAsync()
+    {
+        if (await _context.Compras.AnyAsync())
+        {
+            return;
+        }
+
+        Randomizer.Seed = new Random(BogusSeed);
+
+        var faker = new Faker("es");
+        var proveedorIds = await _context.Proveedores
+            .AsNoTracking()
+            .Select(p => p.Id)
+            .ToListAsync();
+        var userIds = await _context.Usuarios
+            .AsNoTracking()
+            .Select(u => u.Id)
+            .ToListAsync();
+        var productoIds = await _context.Productos
+            .AsNoTracking()
+            .Select(p => p.Id)
+            .ToListAsync();
+        var almacenIds = await _context.Almacenes
+            .AsNoTracking()
+            .Select(a => a.Id)
+            .ToListAsync();
+
+        if (proveedorIds.Count == 0 || userIds.Count == 0 || productoIds.Count == 0 || almacenIds.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "Providers, users, products and warehouses are required to seed purchases.");
+        }
+
+        for (var i = 0; i < SeedData.CompraCount; i++)
+        {
+            var detallesCount = faker.Random.Int(1, 5);
+            var detalles = new List<DetalleCompra>();
+
+            for (var j = 0; j < detallesCount; j++)
+            {
+                detalles.Add(new DetalleCompra
+                {
+                    ProductoId = faker.PickRandom(productoIds),
+                    AlmacenId = faker.PickRandom(almacenIds),
+                    Cantidad = faker.Random.Int(1, 50),
+                    PrecioUnitarioCompra = Math.Round(faker.Random.Decimal(5m, 500m), 2),
+                    Observaciones = faker.Random.Bool(0.2f) ? faker.Lorem.Sentence(6) : null
+                });
+            }
+
+            var subtotal = detalles.Sum(d => (decimal)d.Cantidad * d.PrecioUnitarioCompra);
+            var isAnulada = faker.Random.Bool(0.15f);
+
+            var compra = new Compras
+            {
+                Codigo = $"TMP-{BogusSeed}-{i:D6}",
+                Fecha = DateTime.SpecifyKind(faker.Date.Past(1), DateTimeKind.Unspecified),
+                ProveedorId = faker.PickRandom(proveedorIds),
+                UserId = faker.PickRandom(userIds),
+                DescuentoTotal = faker.Random.Bool(0.4f)
+                    ? Math.Round(subtotal * (decimal)faker.Random.Double(0, 0.15), 2)
+                    : null,
+                Estado = isAnulada ? SeedData.CompraEstadoAnulada : SeedData.CompraEstadoRegistrada,
+                Detalle = faker.Lorem.Sentence(8),
+                Observaciones = faker.Random.Bool(0.3f) ? faker.Lorem.Sentence(10) : null
+            };
+
+            _context.Compras.Add(compra);
+            await _context.SaveChangesAsync();
+
+            compra.Codigo = $"COMP-{compra.Id:D6}";
+
+            foreach (var detalle in detalles)
+            {
+                detalle.CompraId = compra.Id;
+            }
+
+            _context.DetallesCompra.AddRange(detalles);
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    private async Task SeedAlmacenProductoAsync()
+    {
+        if (await _context.AlmacenProductos.AnyAsync())
+        {
+            return;
+        }
+
+        Randomizer.Seed = new Random(BogusSeed);
+
+        var faker = new Faker("es");
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        var stock = new Dictionary<(int AlmacenId, int ProductoId), int>();
+
+        // Reflect stock added by registered purchases.
+        var purchased = await _context.DetallesCompra
+            .AsNoTracking()
+            .Where(d => d.Compra.Estado == SeedData.CompraEstadoRegistrada)
+            .GroupBy(d => new { d.AlmacenId, d.ProductoId })
+            .Select(g => new
+            {
+                g.Key.AlmacenId,
+                g.Key.ProductoId,
+                Cantidad = g.Sum(d => d.Cantidad)
+            })
+            .ToListAsync();
+
+        foreach (var item in purchased)
+        {
+            stock[(item.AlmacenId, item.ProductoId)] = item.Cantidad;
+        }
+
+        var almacenIds = await _context.Almacenes
+            .AsNoTracking()
+            .Select(a => a.Id)
+            .ToListAsync();
+        var productoIds = await _context.Productos
+            .AsNoTracking()
+            .Select(p => p.Id)
+            .ToListAsync();
+
+        if (almacenIds.Count == 0 || productoIds.Count == 0)
+        {
+            return;
+        }
+
+        var random = new Random(BogusSeed + 1);
+        foreach (var almacenId in almacenIds)
+        {
+            var baseProductIds = productoIds
+                .OrderBy(_ => random.Next())
+                .Take(SeedData.ProductosPorAlmacen)
+                .ToList();
+
+            foreach (var productoId in baseProductIds)
+            {
+                var key = (almacenId, productoId);
+                stock[key] = stock.GetValueOrDefault(key) + faker.Random.Int(0, 500);
+            }
+        }
+
+        var registros = stock
+            .Where(entry => entry.Value > 0)
+            .Select(entry => new AlmacenProducto
+            {
+                AlmacenId = entry.Key.AlmacenId,
+                ProductoId = entry.Key.ProductoId,
+                CantidadActual = entry.Value,
+                FechaActualizacion = today
+            })
+            .ToList();
+
+        _context.AlmacenProductos.AddRange(registros);
+        await _context.SaveChangesAsync();
     }
 
     private static string PermisoKey(string subject, string action)

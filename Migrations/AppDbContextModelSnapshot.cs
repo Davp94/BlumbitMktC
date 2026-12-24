@@ -22,6 +22,41 @@ namespace BlumbitMktC.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("BlumbitMktC.Entities.AlmacenProducto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlmacenId")
+                        .HasColumnType("integer")
+                        .HasColumnName("almacen_id");
+
+                    b.Property<int>("CantidadActual")
+                        .HasColumnType("integer")
+                        .HasColumnName("cantidad_actual");
+
+                    b.Property<DateOnly>("FechaActualizacion")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_actualizacion");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("producto_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductoId");
+
+                    b.HasIndex(new[] { "AlmacenId", "ProductoId" }, "unq_almacen_producto")
+                        .IsUnique();
+
+                    b.ToTable("almacen_producto");
+                });
+
             modelBuilder.Entity("BlumbitMktC.Entities.Almacenes", b =>
                 {
                     b.Property<int>("Id")
@@ -123,6 +158,109 @@ namespace BlumbitMktC.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("clientes");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.Compras", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("codigo");
+
+                    b.Property<decimal?>("DescuentoTotal")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("descuento_total");
+
+                    b.Property<string>("Detalle")
+                        .HasColumnType("text")
+                        .HasColumnName("detalle");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("estado");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("text")
+                        .HasColumnName("observaciones");
+
+                    b.Property<int>("ProveedorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("proveedor_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProveedorId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex(new[] { "Codigo" }, "compras_codigo_key")
+                        .IsUnique();
+
+                    b.ToTable("compras");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.DetalleCompra", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlmacenId")
+                        .HasColumnType("integer")
+                        .HasColumnName("almacen_id");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("integer")
+                        .HasColumnName("cantidad");
+
+                    b.Property<int>("CompraId")
+                        .HasColumnType("integer")
+                        .HasColumnName("compra_id");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("text")
+                        .HasColumnName("observaciones");
+
+                    b.Property<decimal>("PrecioUnitarioCompra")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("precio_unitario_compra");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("producto_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlmacenId");
+
+                    b.HasIndex("CompraId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("detalle_compra");
                 });
 
             modelBuilder.Entity("BlumbitMktC.Entities.Permisos", b =>
@@ -431,6 +569,25 @@ namespace BlumbitMktC.Migrations
                     b.ToTable("permiso_role", (string)null);
                 });
 
+            modelBuilder.Entity("BlumbitMktC.Entities.AlmacenProducto", b =>
+                {
+                    b.HasOne("BlumbitMktC.Entities.Almacenes", "Almacen")
+                        .WithMany("AlmacenProductos")
+                        .HasForeignKey("AlmacenId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("BlumbitMktC.Entities.Productos", "Producto")
+                        .WithMany("AlmacenProductos")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Almacen");
+
+                    b.Navigation("Producto");
+                });
+
             modelBuilder.Entity("BlumbitMktC.Entities.Almacenes", b =>
                 {
                     b.HasOne("BlumbitMktC.Entities.Sucursales", "Sucursal")
@@ -440,6 +597,52 @@ namespace BlumbitMktC.Migrations
                         .IsRequired();
 
                     b.Navigation("Sucursal");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.Compras", b =>
+                {
+                    b.HasOne("BlumbitMktC.Entities.Proveedores", "Proveedor")
+                        .WithMany("Compras")
+                        .HasForeignKey("ProveedorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("BlumbitMktC.Entities.Usuarios", "Usuario")
+                        .WithMany("Compras")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Proveedor");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.DetalleCompra", b =>
+                {
+                    b.HasOne("BlumbitMktC.Entities.Almacenes", "Almacen")
+                        .WithMany("DetallesCompra")
+                        .HasForeignKey("AlmacenId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("BlumbitMktC.Entities.Compras", "Compra")
+                        .WithMany("DetallesCompra")
+                        .HasForeignKey("CompraId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("BlumbitMktC.Entities.Productos", "Producto")
+                        .WithMany("DetallesCompra")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Almacen");
+
+                    b.Navigation("Compra");
+
+                    b.Navigation("Producto");
                 });
 
             modelBuilder.Entity("BlumbitMktC.Entities.Productos", b =>
@@ -487,6 +690,30 @@ namespace BlumbitMktC.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("BlumbitMktC.Entities.Almacenes", b =>
+                {
+                    b.Navigation("AlmacenProductos");
+
+                    b.Navigation("DetallesCompra");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.Compras", b =>
+                {
+                    b.Navigation("DetallesCompra");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.Productos", b =>
+                {
+                    b.Navigation("AlmacenProductos");
+
+                    b.Navigation("DetallesCompra");
+                });
+
+            modelBuilder.Entity("BlumbitMktC.Entities.Proveedores", b =>
+                {
+                    b.Navigation("Compras");
+                });
+
             modelBuilder.Entity("BlumbitMktC.Entities.Roles", b =>
                 {
                     b.Navigation("UsuarioRoles");
@@ -499,6 +726,8 @@ namespace BlumbitMktC.Migrations
 
             modelBuilder.Entity("BlumbitMktC.Entities.Usuarios", b =>
                 {
+                    b.Navigation("Compras");
+
                     b.Navigation("UsuarioRoles");
                 });
 #pragma warning restore 612, 618

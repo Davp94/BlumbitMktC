@@ -1,0 +1,11 @@
+.git
+.gitignore
+.codegraph
+bin/
+obj/
+publish/
+.vs/
+.idea/
+*.user
+Dockerfile
+docker-compose.yml

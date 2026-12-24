@@ -5,6 +5,14 @@ public static class SeedData
     public const int UserCount = 10;
     public const int CategoryCount = 20;
     public const int ProductCount = 10_000;
+    public const int ProveedorCount = 30;
+    public const int ClienteCount = 80;
+    public const int SucursalCount = 5;
+    public const int AlmacenesPorSucursal = 2;
+    public const int CompraCount = 50;
+    public const int ProductosPorAlmacen = 80;
+    public const string CompraEstadoRegistrada = "REGISTRADA";
+    public const string CompraEstadoAnulada = "ANULADA";
     public const string DefaultUserPassword = "Password123!";
 
     public static readonly string[] Actions = ["create", "update", "delete", "read"];
@@ -76,6 +84,30 @@ public static class SeedData
         "Mascotas",
         "Automotriz",
         "Herramientas"
+    ];
+
+    public static readonly string[] SucursalNombres =
+    [
+        "Casa Matriz",
+        "Sucursal Norte",
+        "Sucursal Sur",
+        "Sucursal Este",
+        "Sucursal Oeste"
+    ];
+
+    public static readonly string[] Ciudades =
+    [
+        "Santa Cruz de la Sierra",
+        "La Paz",
+        "Cochabamba",
+        "Sucre",
+        "Oruro"
+    ];
+
+    public static readonly string[] AlmacenNombres =
+    [
+        "Almacen Principal",
+        "Almacen Secundario"
     ];
 
     public static readonly string[] UnitsOfMeasure =

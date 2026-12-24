@@ -121,6 +121,12 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+using (var migrationScope = app.Services.CreateScope())
+{
+    var dbContext = migrationScope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await dbContext.Database.MigrateAsync();
+}
+
 if (app.Configuration.GetValue<bool>("DataSeeding:Enabled"))
 {
     using var scope = app.Services.CreateScope();

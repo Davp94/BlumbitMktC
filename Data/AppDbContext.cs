@@ -30,6 +30,12 @@ public class AppDbContext : DbContext
 
     public DbSet<Almacenes> Almacenes => Set<Almacenes>();
 
+    public DbSet<AlmacenProducto> AlmacenProductos => Set<AlmacenProducto>();
+
+    public DbSet<Compras> Compras => Set<Compras>();
+
+    public DbSet<DetalleCompra> DetallesCompra => Set<DetalleCompra>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
