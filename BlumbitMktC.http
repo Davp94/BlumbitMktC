@@ -168,3 +168,481 @@ Accept: application/json
 GET {{BlumbitMktC_HostAddress}}/api/productos?categoriaNombre=Electr%C3%B3nica&sortBy=nombre&sortOrder=desc&pageNumber=1&pageSize=5
 Authorization: Bearer {{productosToken}}
 Accept: application/json
+
+### ============================================================
+### AUTH (admin test user for protected/admin endpoints)
+### ============================================================
+
+### Create test admin user (ignore 409 if it already exists)
+POST {{BlumbitMktC_HostAddress}}/api/usuarios
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Email": "testAdmin@test.com",
+    "Password": "Password!1",
+    "RolIds": [1]
+}
+
+### Auth - login as test admin (captures token for the requests below)
+# @name loginAdmin
+POST {{BlumbitMktC_HostAddress}}/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Email": "testAdmin@test.com",
+    "Password": "Password!1"
+}
+
+### Auth - current user (me)
+GET {{BlumbitMktC_HostAddress}}/api/auth/me
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Auth - login with invalid credentials (expect 401)
+POST {{BlumbitMktC_HostAddress}}/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Email": "testAdmin@test.com",
+    "Password": "WrongPassword1!"
+}
+
+### ============================================================
+### USUARIOS
+### ============================================================
+
+### Get usuario by id
+GET {{BlumbitMktC_HostAddress}}/api/usuarios/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### ============================================================
+### CATEGORIAS
+### ============================================================
+
+### Get all categorias
+GET {{BlumbitMktC_HostAddress}}/api/categorias
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Get categoria by id
+GET {{BlumbitMktC_HostAddress}}/api/categorias/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create categoria
+# @name createCategoria
+POST {{BlumbitMktC_HostAddress}}/api/categorias
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Nombre": "Categoria Test",
+    "Descripcion": "Categoria creada desde .http"
+}
+
+### Get created categoria
+GET {{BlumbitMktC_HostAddress}}/api/categorias/{{createCategoria.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Update created categoria
+PUT {{BlumbitMktC_HostAddress}}/api/categorias/{{createCategoria.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Nombre": "Categoria Test Actualizada",
+    "Descripcion": "Descripcion actualizada"
+}
+
+### Delete created categoria
+DELETE {{BlumbitMktC_HostAddress}}/api/categorias/{{createCategoria.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create categoria with invalid body (expect 400)
+POST {{BlumbitMktC_HostAddress}}/api/categorias
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Nombre": "",
+    "Descripcion": "Nombre vacio"
+}
+
+### ============================================================
+### PROVEEDORES
+### ============================================================
+
+### Get all proveedores
+GET {{BlumbitMktC_HostAddress}}/api/proveedores
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Get proveedor by id
+GET {{BlumbitMktC_HostAddress}}/api/proveedores/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create proveedor
+# @name createProveedor
+POST {{BlumbitMktC_HostAddress}}/api/proveedores
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "RazonSocial": "Proveedor Test S.R.L.",
+    "NroIdentificacion": "12345678",
+    "Contacto": "Juan Perez",
+    "Telefono": "70012345",
+    "Correo": "proveedor.test@example.com",
+    "Observaciones": "Proveedor creado desde .http",
+    "Estado": true
+}
+
+### Get created proveedor
+GET {{BlumbitMktC_HostAddress}}/api/proveedores/{{createProveedor.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Update created proveedor
+PUT {{BlumbitMktC_HostAddress}}/api/proveedores/{{createProveedor.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "RazonSocial": "Proveedor Test Actualizado S.R.L.",
+    "NroIdentificacion": "12345678",
+    "Contacto": "Maria Lopez",
+    "Telefono": "70054321",
+    "Correo": "proveedor.actualizado@example.com",
+    "Observaciones": "Actualizado desde .http",
+    "Estado": false
+}
+
+### Delete created proveedor
+DELETE {{BlumbitMktC_HostAddress}}/api/proveedores/{{createProveedor.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create proveedor with invalid body (expect 400)
+POST {{BlumbitMktC_HostAddress}}/api/proveedores
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "RazonSocial": "",
+    "Contacto": "",
+    "Telefono": "",
+    "Correo": "correo-invalido"
+}
+
+### ============================================================
+### CLIENTES
+### ============================================================
+
+### Get all clientes
+GET {{BlumbitMktC_HostAddress}}/api/clientes
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Get cliente by id
+GET {{BlumbitMktC_HostAddress}}/api/clientes/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create cliente
+# @name createCliente
+POST {{BlumbitMktC_HostAddress}}/api/clientes
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "NombreCompleto": "Cliente Test Perez",
+    "NroIdentificacion": "87654321",
+    "FechaNacimiento": "1990-05-15",
+    "Telefono": "71122334",
+    "Correo": "cliente.test@example.com",
+    "Estado": true
+}
+
+### Get created cliente
+GET {{BlumbitMktC_HostAddress}}/api/clientes/{{createCliente.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Update created cliente
+PUT {{BlumbitMktC_HostAddress}}/api/clientes/{{createCliente.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "NombreCompleto": "Cliente Test Actualizado",
+    "NroIdentificacion": "87654321",
+    "FechaNacimiento": "1991-06-20",
+    "Telefono": "71122335",
+    "Correo": "cliente.actualizado@example.com",
+    "Estado": false
+}
+
+### Delete created cliente
+DELETE {{BlumbitMktC_HostAddress}}/api/clientes/{{createCliente.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create cliente with invalid body (expect 400)
+POST {{BlumbitMktC_HostAddress}}/api/clientes
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "NombreCompleto": "",
+    "Telefono": "",
+    "Correo": "correo-invalido"
+}
+
+### ============================================================
+### SUCURSALES
+### ============================================================
+
+### Get all sucursales
+GET {{BlumbitMktC_HostAddress}}/api/sucursales
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Get sucursal by id
+GET {{BlumbitMktC_HostAddress}}/api/sucursales/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create sucursal
+# @name createSucursal
+POST {{BlumbitMktC_HostAddress}}/api/sucursales
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Nombre": "Sucursal Test",
+    "Direccion": "Av. Test #123",
+    "Telefono": "72233445",
+    "Ciudad": "Santa Cruz de la Sierra"
+}
+
+### Get created sucursal
+GET {{BlumbitMktC_HostAddress}}/api/sucursales/{{createSucursal.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Update created sucursal
+PUT {{BlumbitMktC_HostAddress}}/api/sucursales/{{createSucursal.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Nombre": "Sucursal Test Actualizada",
+    "Direccion": "Av. Actualizada #456",
+    "Telefono": "72233446",
+    "Ciudad": "La Paz"
+}
+
+### Delete created sucursal
+DELETE {{BlumbitMktC_HostAddress}}/api/sucursales/{{createSucursal.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create sucursal with invalid body (expect 400)
+POST {{BlumbitMktC_HostAddress}}/api/sucursales
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Nombre": "",
+    "Direccion": "",
+    "Telefono": "",
+    "Ciudad": ""
+}
+
+### ============================================================
+### ALMACENES
+### ============================================================
+
+### Get all almacenes
+GET {{BlumbitMktC_HostAddress}}/api/almacenes
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Get almacen by id
+GET {{BlumbitMktC_HostAddress}}/api/almacenes/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create almacen (uses seeded sucursal 1)
+# @name createAlmacen
+POST {{BlumbitMktC_HostAddress}}/api/almacenes
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Nombre": "Almacen Test",
+    "Codigo": "ALM-TEST-01",
+    "Descripcion": "Almacen creado desde .http",
+    "SucursalId": 1
+}
+
+### Get created almacen
+GET {{BlumbitMktC_HostAddress}}/api/almacenes/{{createAlmacen.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Update created almacen
+PUT {{BlumbitMktC_HostAddress}}/api/almacenes/{{createAlmacen.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Nombre": "Almacen Test Actualizado",
+    "Codigo": "ALM-TEST-02",
+    "Descripcion": "Actualizado desde .http",
+    "SucursalId": 1
+}
+
+### Delete created almacen
+DELETE {{BlumbitMktC_HostAddress}}/api/almacenes/{{createAlmacen.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create almacen with invalid body (expect 400)
+POST {{BlumbitMktC_HostAddress}}/api/almacenes
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "Nombre": "",
+    "SucursalId": 0
+}
+
+### ============================================================
+### COMPRAS
+### ============================================================
+
+### Get all compras
+GET {{BlumbitMktC_HostAddress}}/api/compras
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Get compra by id
+GET {{BlumbitMktC_HostAddress}}/api/compras/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create compra
+# @name createCompra
+POST {{BlumbitMktC_HostAddress}}/api/compras
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "ProveedorId": 1,
+    "UserId": 1,
+    "DescuentoTotal": 1.50,
+    "Detalle": "Compra de prueba desde .http",
+    "Observaciones": "Sin observaciones",
+    "Detalles": [
+        {
+            "ProductoId": 1,
+            "AlmacenId": 1,
+            "Cantidad": 2,
+            "PrecioUnitarioCompra": 25.50,
+            "Observaciones": "Detalle de prueba"
+        }
+    ]
+}
+
+### Get created compra
+GET {{BlumbitMktC_HostAddress}}/api/compras/{{createCompra.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Get created compra PDF report
+GET {{BlumbitMktC_HostAddress}}/api/compras/{{createCompra.response.body.$.id}}/report
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/pdf
+
+### Anular created compra (requires enough stock for the purchased product/warehouse)
+POST {{BlumbitMktC_HostAddress}}/api/compras/{{createCompra.response.body.$.id}}/anular
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Get created compra after annulment (expect estado ANULADA)
+GET {{BlumbitMktC_HostAddress}}/api/compras/{{createCompra.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Create compra with empty details (expect 400)
+POST {{BlumbitMktC_HostAddress}}/api/compras
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "ProveedorId": 1,
+    "UserId": 1,
+    "Detalles": []
+}
+
+### ============================================================
+### FILES (SeaweedFS S3 storage)
+### ============================================================
+
+### Upload file
+# @name uploadFile
+POST {{BlumbitMktC_HostAddress}}/api/File
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: multipart/form-data; boundary=----BlumbitBoundary
+
+------BlumbitBoundary
+Content-Disposition: form-data; name="file"; filename="test.txt"
+Content-Type: text/plain
+
+Hello from BlumbitMktC HTTP tests
+------BlumbitBoundary--
+
+### Get uploaded file metadata
+GET {{BlumbitMktC_HostAddress}}/api/File/{{uploadFile.response.body.$.key}}/metadata
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Download uploaded file
+GET {{BlumbitMktC_HostAddress}}/api/File/{{uploadFile.response.body.$.key}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: */*
+
+### Delete uploaded file
+DELETE {{BlumbitMktC_HostAddress}}/api/File/{{uploadFile.response.body.$.key}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Download deleted file (expect 404/error)
+GET {{BlumbitMktC_HostAddress}}/api/File/{{uploadFile.response.body.$.key}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: */*
